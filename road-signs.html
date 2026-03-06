@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Дорожные знаки с исключениями (ПДД РФ)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      color: #333;
+      background: #f8f9fa;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a5276, #2e86c1);
+      color: white;
+      padding: 14px;
+      text-align: center;
+    }
+    .header h1 { font-size: 1.2rem; margin-bottom: 4px; }
+    .header p { font-size: 0.85rem; opacity: 0.95; }
+    
+    /* Адаптивная таблица */
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 800px;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #2c3e50;
+      color: white;
+      font-weight: 700;
+      padding: 10px 6px;
+      letter-spacing: 0.3px;
+       font-size: 0.9rem; 
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+      vertical-align: middle;
+    }
+    tr:hover { background: #f8f9fa; }
+    
+    /* SVG иконки */
+    .sign-cell { min-width: 110px; }
+    .sign-icon {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 4px;
+    }
+    .sign-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .sign-code {
+        font-weight: 700;
+  color: #2c3e50;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+    }
+    .sign-name  {
+        font-size: 0.95rem;        /* было 0.8rem → увеличили на 19% */
+        color: #2c3e50;            /* более тёмный цвет для контраста */
+        font-weight: 500;          /* полужирный для лучшей видимости */
+        line-height: 1.4;          /* больше воздуха между строками */
+        margin-top: 4px;
+        text-align: center;
+    }
+    
+    
+    /* Столбцы исключений */
+    .exceptions {  
+      font-size: 1.2rem;         
+    letter-spacing: 2px;
+    }
+    .other-exceptions {
+    
+       font-size: 0.85rem;        /* было 0.8rem → увеличили на 19% */
+        color: #444;           /* более тёмный цвет для контраста */
+        font-weight: 500;          /* полужирный для лучшей видимости */
+        line-height: 1.4;          /* больше воздуха между строками */
+        margin-top: 4px;
+        text-align: center;
+    }
+    
+    /* Легенда */
+    .legend {
+      padding: 12px 14px;
+      background: #f1f4f8;
+      border-top: 1px solid #eee;
+      font-size: 0.8rem;
+    }
+    .legend h4 { margin-bottom: 6px; color: #2c3e50; font-size: 0.9rem; }
+    .legend ul { 
+      list-style: none; 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 8px 14px; 
+    }
+    .legend li { display: flex; align-items: center; gap: 4px; }
+    .legend .check { color: #27ae60; font-weight: bold; }
+    .legend .cross { color: #e74c3c; font-weight: bold; }
+    
+    /* Адаптив */
+    @media (max-width: 768px) {
+      body { padding: 6px; font-size: 13px; }
+      .header h1 { font-size: 1.1rem; }
+      th, td { padding: 8px 4px; font-size: 0.8rem; }
+      .sign-icon { width: 45px; height: 45px; }
+      .sign-cell { min-width: 100px; }
+    }
+    @media (max-width: 480px) {
+      th:nth-child(6), td:nth-child(6),
+      th:nth-child(7), td:nth-child(7) { display: none; }
+      .other-exceptions { max-width: 120px; }
+    }
+    
+    /* Печать */
+    @media print {
+      body { background: white; padding: 0; font-size: 10px; }
+      .container { box-shadow: none; border-radius: 0; }
+      .table-wrapper { overflow: visible; }
+      table { min-width: auto; }
+      .sign-icon { width: 35px; height: 35px; }
+      .legend ul { gap: 6px 10px; }
+    }
+    @media print {
+  .legend {
+    page-break-inside: avoid !important;
+  }
+}
+
+    @media print {
+  body { 
+    background: white; 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact; 
+  }
+  .container { 
+    box-shadow: none; 
+    max-width: 100%; 
+  }
+  table { 
+    font-size: 9px; 
+    min-width: auto; 
+  }
+  .sign-icon { 
+    width: 30px; 
+    height: 30px; 
+  }
+  .legend {
+  padding: 12px 14px;
+  background: #f1f4f8;
+  border-top: 1px solid #eee;
+  font-size: 0.8rem;
+  
+
+  page-break-inside: avoid;     
+  break-inside: avoid;          
+}
+
+}
+
+
+    /* ========================================= */
+    /* 🔘 КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ */
+    /* ========================================= */
+    .theme-toggle {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+    .theme-toggle:hover {
+      transform: scale(1.1) rotate(15deg);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+
+    /* ========================================= */
+    /* 🌙 ТЁМНАЯ ТЕМА (ПРИОРИТЕТ ВЫШЕ) */
+    /* ========================================= */
+    body.dark {
+      background: #1a1a2e !important;
+      color: #eee !important;
+    }
+    body.dark .container {
+      background: #16213e !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.5) !important;
+    }
+    body.dark .header {
+      background: linear-gradient(135deg, #0f3460, #1a5276) !important;
+    }
+    body.dark th {
+      background: #0f3460 !important;
+      color: #fff !important;
+    }
+    body.dark td {
+      border-bottom-color: #2a2a4a !important;
+      color: #ddd !important;
+    }
+    body.dark tr:hover {
+      background: #1f2a4a !important;
+    }
+    body.dark .sign-code {
+        color: #fff !important;
+    }
+    body.dark .sign-name,
+    body.dark .other-exceptions {
+      /* color: #aaa !important; */
+          color: #ccc !important; 
+      font-weight: 600;          /* чуть жирнее в темной теме */
+    }
+    body.dark .legend {
+      background: #1f2a4a !important;
+      border-top-color: #2a2a4a !important;
+    }
+    body.dark .legend h4 {
+      color: #fff !important;
+    }
+    body.dark .legend li {
+      color: #ccc !important;
+    }
+    body.dark .sign-name {
+      color: #e8e8e8 !important; /* светло-серый, почти белый */
+      font-weight: 600;          /* чуть жирнее в темной теме */
+    }
+
+</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='25' y='10' width='50' height='80' rx='8' fill='%232c3e50'/%3E%3Ccircle cx='50' cy='30' r='12' fill='%23e74c3c'/%3E%3Ccircle cx='50' cy='50' r='12' fill='%23f1c40f'/%3E%3Ccircle cx='50' cy='70' r='12' fill='%2327ae60'/%3E%3C/svg%3E">
+<body>
+    <button class="theme-toggle" id="themeToggle" title="Переключить тему">🌓</button>
+  <div class="container">
+    <div class="header">
+      <h1>🚦 Таблица дорожных знаков с исключениями</h1>
+      <p>ПДД РФ • Запрещающие знаки</p>
+    </div>
+    
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Знак</th>
+            <th>Название</th>
+            <th>МТС</th>
+            <th>Почта</th>
+            <th>Инвалиды¹</th>
+            <th>Жители²</th>
+            <th>Такси³</th>
+            <th>Иные исключения</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 3.1 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M50 83c-22.091 0-40-17.909-40-40S27.909 3 50 3s40 17.909 40 40-17.909 40-40 40z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zM23.273 35.12h53.454c.728 0 1.315.587 1.315 1.315v13.13c0 .728-.587 1.315-1.315 1.315H23.273a1.313 1.313 0 0 1-1.315-1.315v-13.13c0-.728.587-1.315 1.315-1.315z" fill="red" fill-rule="nonzero"/></g></svg>
+              </div>
+              <div class="sign-code">3.1</div>
+            </td>
+            <td class="sign-name">Въезд запрещён</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.2 и 3.3 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M50 83c-22.091 0-40-17.909-40-40S27.909 3 50 3s40 17.909 40 40-17.909 40-40 40z" fill="#FFF" fill-rule="nonzero"/><path d="M90.233 42.867c0 22.294-18.072 40.366-40.366 40.366S9.5 65.161 9.5 42.867 27.573 2.5 49.867 2.5c22.294 0 40.366 18.073 40.366 40.367z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/></g></svg>
+              <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M37.255 22.423c-.997 0-2.063.76-2.388 1.702l-1.204 3.497-2.5 7.243c-.003.006-.002.014-.004.02l-.582 1.686a2.567 2.567 0 0 0-2.575 2.571v10.287a2.571 2.571 0 0 0 2.575 2.574h38.58a2.571 2.571 0 0 0 2.575-2.574V39.142c0-1.425-1.15-2.57-2.575-2.57l-.581-1.687c-.003-.006-.002-.014-.005-.02l-2.5-7.243-1.204-3.497c-.325-.943-1.39-1.702-2.388-1.702H37.255zm.785 2.575h23.654c.5 0 1.03.38 1.192.85l3.7 10.723H33.147l3.701-10.722c.163-.472.693-.851 1.192-.851zm27.259 14.015a3.858 3.858 0 1 1 0 7.716 3.858 3.858 0 0 1 0-7.716zm-30.864.129a3.858 3.858 0 1 1 0 7.716 3.858 3.858 0 0 1 0-7.716zM30.577 53.288v5.144a3.858 3.858 0 0 0 7.716 0v-5.144h-7.716zM61.441 53.288v5.144a3.858 3.858 0 0 0 7.717 0v-5.144H61.44z" fill="#000" fill-rule="nonzero"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/></g></svg>
+              </div>
+              <div class="sign-code">3.2 / 3.3</div>
+            </td>
+            <td class="sign-name">Движение запрещено / Мех. ТС запрещено</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.4 -->
+          <tr>
+            <td class="sign-cell">
+              <div>
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M88.734 43A39.867 39.867 0 1 1 9 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M89.5 43c0 22.368-18.132 40.5-40.5 40.5S8.5 65.368 8.5 43 26.632 2.5 49 2.5 89.5 20.632 89.5 43z" stroke="#000"/><path d="M49 5C28.013 5 11 22.013 11 43s17.013 38 38 38 38-17.013 38-38S69.987 5 49 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M28.532 33.968c-.858 0-1.661.426-2.14 1.137l-4.05 6a2.58 2.58 0 0 0-.439 1.443v7.936a2.58 2.58 0 0 0 2.58 2.58h2.332a5.418 5.418 0 0 1 10.822 0h20.145a5.416 5.416 0 0 1 3.105-4.645H38.42V36.55a2.58 2.58 0 0 0-2.58-2.581h-7.307zm.137 1.548h5.88c.712 0 1.29.578 1.29 1.29v3.613a1.29 1.29 0 0 1-1.29 1.29h-8.32a1.29 1.29 0 0 1-1.068-2.011l2.436-3.613c.24-.356.643-.569 1.072-.569z"/><path d="M42.55 26.225a2.58 2.58 0 0 0-2.583 2.583v18.063h33.55V28.808c0-1.43-1.15-2.583-2.58-2.583H42.55zm10.3 4.525c1.102.005 1.972.302 2.608.892.59.558.888 1.269.888 2.133 0 1.02-.603 1.868-1.809 2.546.782.59 1.27 1 1.467 1.233.43.512.642 1.167.642 1.958 0 .808-.294 1.482-.884 2.025-.688.632-1.665.946-2.933.946-1.185 0-2.126-.317-2.825-.954-.626-.564-.942-1.235-.942-2.017 0-.791.214-1.448.638-1.97.212-.264.7-.675 1.467-1.234-1.185-.63-1.775-1.468-1.775-2.508 0-.89.29-1.613.875-2.167.63-.595 1.491-.888 2.583-.883zm0 1.717c-.466 0-.834.104-1.108.316-.275.212-.413.483-.413.809 0 .677.507 1.277 1.521 1.8 1.02-.513 1.53-1.113 1.53-1.796 0-.326-.137-.594-.413-.808-.277-.215-.651-.321-1.117-.321zm6.392 1.596h6.562v1.583H63.43v6.658h-1.758v-6.658h-2.43v-1.583zm-6.359 3.158c-1.159.662-1.737 1.41-1.737 2.237 0 .823.566 1.234 1.704 1.234 1.143 0 1.717-.42 1.717-1.259 0-.817-.561-1.555-1.684-2.212zM63.194 48.935a4.387 4.387 0 1 0 0 8.775 4.387 4.387 0 0 0 0-8.775zm0 2.065a2.323 2.323 0 1 1 0 4.645 2.323 2.323 0 0 1 0-4.645zM68.605 53.065a5.416 5.416 0 0 0-3.105-4.646h8.016v4.646h-4.911zM32.226 48.935a4.387 4.387 0 1 0 0 8.775 4.387 4.387 0 0 0 0-8.775zm0 2.065a2.323 2.323 0 1 1 0 4.645 2.323 2.323 0 0 1 0-4.645z"/></g></g></svg>
+              <div class="sign-code">3.4</div>
+            </td>
+            <td class="sign-name">Движение грузовых запрещено</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅⁴</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">Грузовые ≤26 т без прицепа; для перевозки людей</td>
+          </tr>
+          
+          <!-- 3.5–3.8 -->
+          <tr>
+            <td class="sign-cell">
+              <div>
+                <div>
+                  <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M36.065 26.58a.516.516 0 0 0-.517.517v3.355c0 .285.231.516.517.516h1.016l-2.803 7.012a8.774 8.774 0 1 0 1.915.766l2.553-6.383 4.319 15.564a2.582 2.582 0 0 0 2.483 1.88h12.206a10.825 10.825 0 0 1-.528-3.355 10.82 10.82 0 0 1 3.67-8.13.516.516 0 0 0-.343-.903H51.29l-2.225 4.448a1.29 1.29 0 0 1-1.154.714h-3.338c-.58 0-1.091-.385-1.246-.944l-1.432-5.161a1.291 1.291 0 0 1 1.246-1.637h5.698a1.935 1.935 0 1 0 0-3.871h-9.936l1.807-2.58h2.064a.903.903 0 1 0 0-1.807h-6.71zM32 40.517c.416 0 .822.044 1.214.125l-1.295 3.234A2.578 2.578 0 0 0 32 49.032a2.58 2.58 0 0 0 2.58-2.58c0-.707-.281-1.349-.741-1.815l1.29-3.23A5.935 5.935 0 1 1 32 40.516z"/><path d="M68.065 40.516a5.935 5.935 0 1 1-3.13.891l1.29 3.23a2.575 2.575 0 0 0-.741 1.815 2.58 2.58 0 0 0 5.161 0 2.578 2.578 0 0 0-2.5-2.577l-1.294-3.234a5.972 5.972 0 0 1 1.214-.125zM52.58 35.871h10.138l1.152 2.875a8.774 8.774 0 1 0 4.194-1.069c-.789 0-1.552.108-2.279.303l-.843-2.109h4.283v-1.29a2.323 2.323 0 0 0-2.323-2.323H55.185a1.29 1.29 0 0 0-1.155.713l-1.45 2.9z"/></g></g></svg>
+                  <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M31.71 48.161a6.452 6.452 0 1 0 0 12.903 6.452 6.452 0 0 0 0-12.903zm0 3.355a3.097 3.097 0 1 1 0 6.194 3.097 3.097 0 0 1 0-6.194zM66.484 43a9.032 9.032 0 1 0 0 18.064 9.032 9.032 0 0 0 0-18.064zm0 3.87a5.161 5.161 0 1 1 0 10.324 5.161 5.161 0 0 1 0-10.323z"/><path d="M56.617 23.645a2.578 2.578 0 0 0-2.395 1.621L49.71 36.548h-6.452V26.226h-2.58v10.322h-9.033a2.575 2.575 0 0 0-2.58 2.581v8.21a7.743 7.743 0 0 1 9.944 4.694H56.16c0-5.702 4.622-10.323 10.323-10.323 1.25 0 2.447.225 3.556.633l1.605-3.214-1.29-2.58V26.225a2.58 2.58 0 0 0-2.58-2.58H56.616zm.875 2.58h7.702c.712 0 1.29.578 1.29 1.291v7.742a1.29 1.29 0 0 1-1.29 1.29H54.395a1.29 1.29 0 0 1-1.197-1.77l3.096-7.742c.196-.49.67-.81 1.198-.81z"/></g></g></svg>
+                </div>
+                <div>
+                  <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M38.387 33.968v13.42H22.903v2.064H45.52a5.808 5.808 0 0 1 5.77-5.162 5.808 5.808 0 0 1 5.77 5.162h12.295V33.968H38.387z"/><path d="M51.29 45.58a4.516 4.516 0 1 0 0 9.033 4.516 4.516 0 0 0 0-9.032zm0 2.194a2.323 2.323 0 1 1 0 4.645 2.323 2.323 0 0 1 0-4.645z"/></g></g></svg>
+                  <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 5C29.013 5 12 22.013 12 43s17.013 38 38 38 38-17.013 38-38S70.987 5 50 5zm0 7c17.12 0 31 13.88 31 31 0 17.12-13.88 31-31 31-17.12 0-31-13.88-31-31 0-17.12 13.88-31 31-31z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M73.032 46.613a4.645 4.645 0 1 0 0 9.29 4.645 4.645 0 0 0 0-9.29zm0 2.322a2.323 2.323 0 1 1 0 4.646 2.323 2.323 0 0 1 0-4.646z"/><path d="M71.935 39.129v6.427a5.807 5.807 0 0 1 6.879 5.185h1.045c.64-2.473.98-5.067.98-7.741 0-1.311-.08-2.603-.238-3.871h-8.666zM54.732 46.808l-3.349 7.188-.036.073a1.29 1.29 0 0 0 2.339 1.089l.02-.041.004-.012 3.684-7.9-2.662-.397zM38.387 44.365v10.248a1.29 1.29 0 1 0 2.58 0V44.75l-2.58-.386z"/><path d="M36.472 29.326l1.08-1.08a1.032 1.032 0 1 1 1.46 1.46l-.945.946 2.749 2.749c.363.363.855.567 1.368.567H56.84a2.71 2.71 0 0 1 2.71 2.71v5.984a1.935 1.935 0 0 1-1.936-1.936v-3.92c0-.64-.52-1.16-1.161-1.16v4.358c0 2.108 1.543 3.9 3.628 4.21l9.148 1.368-1.657 1.84-5.958-.89v8.08a1.29 1.29 0 0 1-2.58 0v-6.799c0-.958-.702-1.772-1.65-1.914l-19.815-2.961-4.64 5.53 1.847 4.35a1.29 1.29 0 0 1-2.376 1.009l-2.156-5.08a1.29 1.29 0 0 1 .2-1.333l4.131-4.924-3.07-.458.306-2.042 2.995.447-3.341-8.935-2.959 2.311a1.032 1.032 0 0 1-1.592-1.2l1.991-4.93.476-1.176-.913-.161a.58.58 0 0 1 .202-1.144l4.067.717c.26.046.5.172.688.359l3.048 3.048z"/></g></g></svg>
+                </div>
+               </div>
+              </div>
+              <div class="sign-code">3.5–3.8</div>
+            </td>
+            <td class="sign-name">Мотоциклы, тракторы, прицепы, гужевые</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.18.1, 3.18.2 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 42.879a39.867 39.867 0 1 1-79.734 0 39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 81c20.987 0 38-17.013 38-38S70.987 5 50 5 12 22.013 12 43s17.013 38 38 38zm20.279-14.165A31.294 31.294 0 0 1 50 74.295c-17.283 0-31.294-14.012-31.294-31.295 0-7.43 2.644-14.619 7.46-20.279l44.113 44.114zM29.72 19.165A31.294 31.294 0 0 1 50 11.705c17.283 0 31.294 14.012 31.294 31.295 0 7.43-2.644 14.619-7.46 20.279L29.722 19.165z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M53.871 17.087v6.558H43.548a12.85 12.85 0 0 0-5.971 1.46l6.282 6.282H53.87v6.559l18.064-10.43-18.064-10.43zM32.105 30.577a12.85 12.85 0 0 0-1.46 5.971v28.387h7.742V36.86l-6.282-6.282z"/></g></g></svg>
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 42.879a39.867 39.867 0 1 1-79.734 0 39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><path d="M50 81c20.987 0 38-17.013 38-38S70.987 5 50 5 12 22.013 12 43s17.013 38 38 38zm20.279-14.165A31.294 31.294 0 0 1 50 74.295c-17.283 0-31.294-14.012-31.294-31.295 0-7.43 2.644-14.619 7.46-20.279l44.113 44.114zM29.72 19.165A31.294 31.294 0 0 1 50 11.705c17.283 0 31.294 14.012 31.294 31.295 0 7.43-2.644 14.619-7.46 20.279L29.722 19.165z" fill="red" fill-rule="nonzero"/><g fill="#000" fill-rule="nonzero"><path d="M43.55 17.087l-8.87 5.121 9.178 9.18H56.45a5.163 5.163 0 0 1 5.162 5.162v12.592l7.742 7.741V36.55c0-7.126-5.778-12.904-12.904-12.904h-12.9v-6.559zm-15.808 9.125l-2.259 1.305 8.43 4.866-6.171-6.17zm33.87 33.871v7.434h7.434l-7.434-7.434z"/></g></g></svg>
+              </div>
+              <div class="sign-code">3.18.1/2</div>
+            </td>
+            <td class="sign-name">Поворот направо/налево запрещён</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.19 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><path d="M89.734 43A39.867 39.867 0 1 1 10 43a39.867 39.867 0 1 1 79.734 0z" fill="#FFF" fill-rule="nonzero"/><path d="M90.5 43c0 22.368-18.132 40.5-40.5 40.5S9.5 65.368 9.5 43 27.632 2.5 50 2.5 90.5 20.632 90.5 43z" stroke="#000"/><g fill-rule="nonzero"><path d="M50 4.333C28.645 4.333 11.333 21.645 11.333 43S28.645 81.667 50 81.667 88.667 64.355 88.667 43 71.355 4.333 50 4.333zm0 6.538c17.744 0 32.13 14.385 32.13 32.129a31.992 31.992 0 0 1-7.663 20.817L29.183 18.533A31.991 31.991 0 0 1 50 10.871zM25.533 22.183l45.284 45.284A31.992 31.992 0 0 1 50 75.129C32.256 75.13 17.87 60.744 17.87 43a31.991 31.991 0 0 1 7.663-20.817z" fill="red"/><path d="M50 14.613c-6.209 0-11.628 3.373-14.528 8.387l5.859 5.859c1.093-3.757 4.559-6.504 8.669-6.504a9.032 9.032 0 0 1 9.032 9.032V46.56l7.742 7.742V31.387c0-9.264-7.51-16.774-16.774-16.774zM33.226 31.698V46.87h-6.559l10.43 18.064 10.43-18.064h-6.56V39.44l-7.741-7.742zm25.806 25.806v10.012h7.742v-2.27l-7.742-7.742z" fill="#000"/></g></g></svg>
+              </div>
+              <div class="sign-code">3.19</div>
+            </td>
+            <td class="sign-name">Разворот запрещён</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.27 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g transform="translate(10 3)" fill="none" fill-rule="evenodd"><circle fill="#FFF" fill-rule="nonzero" cx="40" cy="40" r="40"/><circle stroke="#000" cx="40" cy="40" r="40.5"/><g fill-rule="nonzero"><path d="M40 77.86c20.91 0 37.86-16.95 37.86-37.86S60.91 2.14 40 2.14 2.14 19.09 2.14 40 19.09 77.86 40 77.86zm20.204-14.112a31.18 31.18 0 0 1-40.408 0L40 43.543l20.204 20.205zm-43.952-3.544a31.18 31.18 0 0 1 0-40.408L36.457 40 16.252 60.204zm3.544-43.952a31.18 31.18 0 0 1 40.408 0L40 36.457 19.796 16.252zm43.952 3.544a31.18 31.18 0 0 1 0 40.408L43.543 40l20.205-20.204z" fill="red"/><path d="M16.336 21.454a30.066 30.066 0 0 0 0 37.092L34.882 40 16.336 21.454zM21.454 63.664a30.066 30.066 0 0 0 37.092 0L40 45.118 21.454 63.664zM63.664 58.546a30.066 30.066 0 0 0 0-37.092L45.118 40l18.546 18.546zM58.546 16.336a30.066 30.066 0 0 0-37.092 0L40 34.882l18.546-18.546z" fill="#0D69E1"/></g></g></svg>
+              </div>
+              <div class="sign-code">3.27</div>
+            </td>
+            <td class="sign-name">Остановка запрещена</td>
+            <td class="exceptions">✅⁵</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅⁵</td>
+            <td class="other-exceptions">⁵Только в местах остановок</td>
+          </tr>
+          
+          <!-- 3.28 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g transform="translate(10 3)" fill="none" fill-rule="evenodd"><circle fill="#FFF" fill-rule="nonzero" cx="40" cy="40" r="40"/><circle stroke="#000" cx="40" cy="40" r="40.5"/><g fill-rule="nonzero"><path d="M40 77.86c20.91 0 37.86-16.95 37.86-37.86S60.91 2.14 40 2.14 2.14 19.09 2.14 40 19.09 77.86 40 77.86zm20.204-14.112A31.18 31.18 0 0 1 40 71.179C22.78 71.18 8.82 57.22 8.82 40a31.18 31.18 0 0 1 7.432-20.204l43.952 43.952zM19.796 16.252A31.18 31.18 0 0 1 40 8.821C57.22 8.82 71.18 22.78 71.18 40a31.18 31.18 0 0 1-7.432 20.204L19.796 16.252z" fill="red"/><path d="M16.336 21.454A30.066 30.066 0 0 0 9.934 40c0 16.605 13.461 30.066 30.066 30.066a30.066 30.066 0 0 0 18.546-6.402l-42.21-42.21zM63.664 58.546A30.066 30.066 0 0 0 70.066 40C70.066 23.395 56.605 9.934 40 9.934a30.066 30.066 0 0 0-18.546 6.402l42.21 42.21z" fill="#0D69E1"/></g></g></svg>
+              </div>
+              <div class="sign-code">3.28</div>
+            </td>
+            <td class="sign-name">Стоянка запрещена</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="other-exceptions">—</td>
+          </tr>
+          
+          <!-- 3.29/3.30 -->
+          <tr>
+            <td class="sign-cell">
+              <div>
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g transform="translate(10 3)" fill="none" fill-rule="evenodd"><circle fill="#FFF" fill-rule="nonzero" cx="40" cy="40" r="40"/><circle stroke="#000" cx="40" cy="40" r="40.5"/><g fill-rule="nonzero"><path d="M40 77.86c20.91 0 37.86-16.95 37.86-37.86S60.91 2.14 40 2.14 2.14 19.09 2.14 40 19.09 77.86 40 77.86zm20.204-14.112A31.18 31.18 0 0 1 40 71.179C22.78 71.18 8.82 57.22 8.82 40a31.18 31.18 0 0 1 7.432-20.204l43.952 43.952zM19.796 16.252A31.18 31.18 0 0 1 40 8.821C57.22 8.82 71.18 22.78 71.18 40a31.18 31.18 0 0 1-7.432 20.204L19.796 16.252z" fill="red"/><path d="M16.336 21.454A30.066 30.066 0 0 0 9.934 40c0 16.605 13.461 30.066 30.066 30.066a30.066 30.066 0 0 0 18.546-6.402L43.772 48.89v14.997h-7.544v-22.54L16.336 21.453zM63.664 58.546A30.066 30.066 0 0 0 70.066 40C70.066 23.395 56.605 9.934 40 9.934a30.066 30.066 0 0 0-18.546 6.402L36.228 31.11V16.113h7.544v22.54l19.892 19.893z" fill="#0D69E1"/></g></g></svg>
+                <svg width="100" height="86" xmlns="http://www.w3.org/2000/svg"><g transform="translate(10 3)" fill="none" fill-rule="evenodd"><circle fill="#FFF" fill-rule="nonzero" cx="40" cy="40" r="40"/><ellipse stroke="#000" cx="40" cy="39.886" rx="40.5" ry="40.386"/><g fill-rule="nonzero"><path d="M40 77.86c20.91 0 37.86-16.95 37.86-37.86S60.91 2.14 40 2.14 2.14 19.09 2.14 40 19.09 77.86 40 77.86zm20.204-14.112A31.18 31.18 0 0 1 40 71.179C22.78 71.18 8.82 57.22 8.82 40a31.18 31.18 0 0 1 7.432-20.204l43.952 43.952zM19.796 16.252A31.18 31.18 0 0 1 40 8.821C57.22 8.82 71.18 22.78 71.18 40a31.18 31.18 0 0 1-7.432 20.204L19.796 16.252z" fill="red"/><path d="M16.336 21.454A30.066 30.066 0 0 0 9.934 40c0 16.605 13.461 30.066 30.066 30.066a30.066 30.066 0 0 0 18.546-6.402l-8.488-8.488v8.711h-7.543V47.633l-5.03-5.03v21.284h-7.543V35.06L16.336 21.454zM63.664 58.546A30.066 30.066 0 0 0 70.066 40C70.066 23.395 56.605 9.934 40 9.934a30.066 30.066 0 0 0-18.546 6.402l8.488 8.488v-8.711h7.543v16.254l5.03 5.03V16.112h7.543V44.94l13.606 13.606z" fill="#0D69E1"/></g></g>
+              </div>
+              <div class="sign-code">3.29/3.30</div>
+            </td>
+            <td class="sign-name">Стоянка по нечётным/чётным</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">✅</td>
+            <td class="other-exceptions">Перестановка 21:00–24:00</td>
+          </tr>
+          
+          <!-- 3.34 -->
+          <tr>
+            <td class="sign-cell">
+              <div >
+                <svg width="98" height="108" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 98 108"><defs><style>.cls-1{fill:none;}.cls-2{fill:#fff;}.cls-3{fill:red;}.cls-4{fill:#8b8b8b;}.cls-5{fill:#0c0e0f;}</style></defs><g><g><path class="cls-5" d="M49.48,86.1c-22.28,0-40.4-18.12-40.4-40.4S27.2,5.3,49.48,5.3s40.4,18.12,40.4,40.4-18.12,40.4-40.4,40.4Zm0-79.8c-21.72,0-39.4,17.67-39.4,39.4s17.67,39.4,39.4,39.4,39.4-17.67,39.4-39.4S71.21,6.3,49.48,6.3Z"/><circle class="cls-3" cx="49.38" cy="45.7" r="38.1"/><circle class="cls-2" cx="49.48" cy="45.7" r="32.2"/><path d="M32.98,49.1c-2.6,0-4.6,2.1-4.6,4.6s2.1,4.6,4.6,4.6,4.6-2.1,4.6-4.6-2-4.6-4.6-4.6Zm.1,7.2c-1.4,0-2.6-1.2-2.6-2.6s1.2-2.6,2.6-2.6,2.6,1.2,2.6,2.6-1.2,2.6-2.6,2.6Z"/><path d="M74.98,42.5c0-.3-.1-.7-.2-1l-2-6.1c-.4-1.1-1.4-1.8-2.5-1.8H29.68c-.9,0-1.7,.5-2.2,1.2l-3.3,5.7c-.5,.9-.8,1.9-.8,2.9v8.7c0,.8,.7,1.4,1.5,1.4h1.8c.1-3.4,2.8-6.1,6.2-6.1s6.1,2.7,6.2,6.1h17.6v-.1c0-3.4,2.8-6.2,6.2-6.2s6.2,2.8,6.2,6.2v.1h4.1c.9,0,1.7-.7,1.7-1.7,0,0,.1-9.3,.1-9.3Z"/><path d="M63.08,49c-2.6,0-4.6,2.1-4.6,4.6s2.1,4.6,4.6,4.6,4.6-2.1,4.6-4.6c.1-2.6-2-4.6-4.6-4.6Zm0,7.3c-1.4,0-2.6-1.2-2.6-2.6s1.2-2.6,2.6-2.6,2.6,1.2,2.6,2.6-1.1,2.6-2.6,2.6Z"/><path class="cls-2" d="M44.18,42.3h-5.7c-1,0-1.8-.8-1.8-1.8v-3.4c0-1,.8-1.8,1.8-1.8h5.7c1,0,1.8,.8,1.8,1.8v3.4c0,.9-.8,1.8-1.8,1.8Z"/><path class="cls-2" d="M55.98,42.2h-5.8c-1,0-1.8-.8-1.8-1.8v-3.4c0-1,.8-1.8,1.8-1.8h5.8c1,0,1.8,.8,1.8,1.8v3.4c0,1-.8,1.8-1.8,1.8Z"/><path class="cls-2" d="M69.28,42.3h-8.2c-.6,0-1.2-.5-1.2-1.2v-4.7c0-.6,.5-1.2,1.2-1.2h6.3c.9,0,1.6,.6,1.9,1.5l1,4.1c.3,.8-.3,1.5-1,1.5Z"/><path class="cls-2" d="M27.08,42.2h6.5c.4,0,.7-.5,.7-1.2v-4.7c0-.6-.3-1.2-.7-1.2h-3.1c-.5,0-1.1,.6-1.5,1.5l-2.5,4.1c-.1,.8,.2,1.5,.6,1.5Z"/></g><path class="cls-1" d="M.07,0H97.93V108H.07V0Z"/></g><g><path class="cls-4" d="M40.98,94.82c-.21,0-.42,.03-.63,.08s-.42,.12-.62,.2c-.19,.08-.35,.16-.49,.25s-.26,.17-.37,.24h-.07v-1.24c.25-.14,.6-.26,1.03-.37s.85-.17,1.25-.17,.74,.04,1.03,.12,.56,.2,.8,.37c.26,.19,.45,.41,.58,.68s.2,.58,.2,.93c0,.48-.16,.9-.47,1.27s-.7,.59-1.14,.69v.08c.18,.04,.38,.1,.59,.18s.4,.21,.58,.38,.33,.38,.44,.65,.17,.58,.17,.96-.07,.76-.2,1.09-.33,.62-.57,.88c-.25,.27-.56,.47-.92,.6s-.77,.21-1.22,.21-.87-.05-1.3-.16-.79-.23-1.08-.38v-1.24h.08c.25,.18,.58,.35,.99,.52s.83,.25,1.24,.25c.24,0,.48-.04,.72-.11s.44-.2,.6-.37c.16-.17,.28-.36,.36-.57s.12-.47,.12-.79-.05-.58-.14-.78-.22-.36-.38-.48-.36-.2-.58-.24-.47-.07-.73-.07h-.5v-.97h.39c.53,0,.96-.12,1.29-.38s.5-.61,.5-1.09c0-.22-.04-.41-.13-.57s-.2-.28-.33-.38c-.15-.1-.31-.17-.49-.21s-.37-.06-.57-.06h-.03Z"/><path class="cls-4" d="M47.05,102.72h-1.4v-1.67h1.4v1.67Z"/><path class="cls-4" d="M51.16,94.82c-.21,0-.42,.03-.63,.08s-.42,.12-.62,.2c-.19,.08-.35,.16-.49,.25s-.26,.17-.37,.24h-.07v-1.24c.25-.14,.6-.26,1.03-.37,.44-.11,.85-.17,1.25-.17s.74,.04,1.03,.12,.56,.2,.8,.37c.26,.19,.45,.41,.58,.68s.2,.58,.2,.93c0,.48-.16,.9-.47,1.27s-.7,.59-1.14,.69v.08c.18,.04,.38,.1,.59,.18s.4,.21,.58,.38,.33,.38,.44,.65,.17,.58,.17,.96-.07,.76-.2,1.09-.33,.62-.57,.88c-.25,.27-.56,.47-.92,.6s-.77,.21-1.22,.21-.87-.05-1.3-.16-.79-.23-1.08-.38v-1.24h.08c.25,.18,.58,.35,.99,.52,.41,.16,.83,.25,1.24,.25,.24,0,.48-.04,.72-.11s.44-.2,.6-.37c.16-.17,.28-.36,.36-.57s.12-.47,.12-.79-.05-.58-.14-.78-.22-.36-.38-.48-.36-.2-.58-.24-.47-.07-.73-.07h-.5v-.97h.39c.53,0,.96-.12,1.29-.38s.5-.61,.5-1.09c0-.22-.04-.41-.13-.57s-.2-.28-.33-.38c-.15-.1-.31-.17-.49-.21s-.37-.06-.57-.06h-.03Z"/><path class="cls-4" d="M60.97,99.72h-1.04v3h-1.12v-3h-3.86v-1.23l3.9-4.49h1.08v4.79h1.04v.94h0Zm-2.16-.95v-3.41l-2.94,3.41h2.94Z"/></g></svg>
+              </div>
+              <div class="sign-code">3.34</div>
+            </td>
+            <td class="sign-name">Движение автобусов запрещено</td>
+            <td class="exceptions">✅</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="exceptions">❌</td>
+            <td class="other-exceptions">Школьные автобусы</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="legend">
+      <h4>📝 Условные обозначения:</h4>
+      <ul>
+        <li><span class="check">✅</span> — действует исключение</li>
+        <li><span class="cross">❌</span> — исключение не применяется</li>
+        <li><strong>МТС</strong> — маршрутные ТС (автобусы, троллейбусы, трамваи)</li>
+        <li><strong>Почта</strong> — ТС федеральной почтовой связи с белой полосой</li>
+        <li><strong>Инвалиды¹</strong> — со знаком «Инвалид», группы I–II</li>
+        <li><strong>Жители²</strong> — въезд/выезд с ближайшего перекрёстка</li>
+        <li><strong>Такси³</strong> — только с включённым таксометром</li>
+        <li><strong>⁴</strong> — грузовые ≤26 т без прицепа</li>
+        <li><strong>⁵</strong> — только в местах остановок (разметка 1.17.1 / знаки 5.16–5.18)</li>
+      </ul>
+    </div>
+  </div>
+
+  
+  
+  <script>
+    // Улучшаем скролл на мобильных
+    document.querySelector('.table-wrapper').addEventListener('touchstart', function() {}, {passive: true});
+  </script>
+  
+  <script>
+    (function() {
+      'use strict';
+      
+      // Ждём полной загрузки DOM
+      function init() {
+        const btn = document.getElementById('themeToggle');
+        if (!btn) return;
+        
+        // Проверяем сохранённую тему
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.body.classList.add('dark');
+        }
+        
+        // Вешаем обработчик клика
+        btn.addEventListener('click', function() {
+          document.body.classList.toggle('dark');
+          const isDark = document.body.classList.contains('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      }
+      
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+  
+</body>
+</html>
